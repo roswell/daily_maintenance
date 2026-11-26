@@ -9,7 +9,11 @@
 (use-syntax :interpol)
 
 (task "default" ()
-  (mapc #'sh
-        `("git clone --mirror https://gitlab.com/gnu-clisp/clisp.git .git"
-          ,(format nil "git remote set-url origin https://~A:x-oauth-basic@github.com/roswell/clisp.git" (ros:getenv "GITHUB_OAUTH_TOKEN"))
-          ,(format nil "git push --mirror https://~A:x-oauth-basic@github.com/roswell/clisp.git" (ros:getenv "GITHUB_OAUTH_TOKEN")))))
+  (let ((push-uri (format nil "https://~A:x-oauth-basic@github.com/roswell/clisp.git"
+                          (ros:getenv "GITHUB_OAUTH_TOKEN"))))
+    (mapc #'sh
+          `("git clone https://github.com/roswell/clisp.git repo"
+            "cd repo && git fetch https://gitlab.com/gnu-clisp/clisp.git master"
+            ,(format nil "cd repo && git -c user.name='github-actions[bot]' -c user.email='41898299+github-actions[bot]@users.noreply.github.com' merge --no-edit -m ~S FETCH_HEAD"
+                     "Merge gitlab.com/gnu-clisp/clisp master")
+            ,(format nil "cd repo && git push ~A HEAD:master" push-uri)))))
